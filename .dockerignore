@@ -1,0 +1,9 @@
+.venv
+.env
+.git
+.rag_index
+eval_reports
+__pycache__
+.pytest_cache
+.ruff_cache
+tests
