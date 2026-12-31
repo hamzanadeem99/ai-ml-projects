@@ -1,0 +1,83 @@
+# Local run:           docker compose up --build                       ->  http://127.0.0.1:3000
+# With the demo REST:  docker compose --profile demo up --build        (order / ticket / HR system for demos)
+# With tracing UI:     docker compose --profile tracing up --build     ->  http://127.0.0.1:16686 (set TRACING_EXPORTER=otlp)
+# Server with HTTPS:   docker compose --profile https up -d --build    (set DOMAIN in .env)
+name: enterprise-rag
+
+services:
+  rag:
+    build: .
+    image: enterprise-rag:${TAG:-local}
+    env_file: .env
+    environment:
+      TRUST_PROXY_HEADERS: "true"   # safe: the port below is published on the loopback interface only
+      # Defaults point at the services in this file; set them in .env to use your own systems.
+      SUPPORT_API_URL: ${SUPPORT_API_URL:-http://support-api:9000}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://jaeger:4318}
+    ports:
+      - "127.0.0.1:8000:8000"       # the raw API (docs, metrics); the web tier below is what users open
+    volumes:
+      - ./data/docs:/data/docs:ro   # your documents; restart the service to publish changes
+      - rag-index:/data/index
+      - rag-feedback:/data/feedback
+      - rag-agent:/data/agent       # the agent's conversation memory and the approval audit trail: back this up
+      - rag-models:/models
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    image: enterprise-rag-web:${TAG:-local}
+    environment:
+      BACKEND_URL: http://rag:8000
+      # Optional. For a single-tenant deployment you can keep the backend key here instead of asking each user.
+      BACKEND_API_KEY: ${WEB_BACKEND_API_KEY:-}
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      rag:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # A stand-in for the client's order / ticket / HR systems, so the agent can be demonstrated end to end.
+  support-api:
+    profiles: ["demo"]
+    image: enterprise-rag:${TAG:-local}
+    depends_on:
+      - rag
+    entrypoint: []                  # no index build needed
+    command: ["rag", "mock-support", "--host", "0.0.0.0", "--port", "9000"]
+    env_file: .env
+    restart: unless-stopped
+
+  # Trace viewer (Jaeger v2, in-memory). Pin JAEGER_VERSION (https://www.jaegertracing.io/download/) for anything long-lived.
+  jaeger:
+    profiles: ["tracing"]
+    image: jaegertracing/jaeger:${JAEGER_VERSION:-latest}
+    ports:
+      - "127.0.0.1:16686:16686"     # UI
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    profiles: ["https"]
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  rag-index:
+  rag-feedback:
+  rag-agent:
+  rag-models:
+  caddy-data:
+  caddy-config:

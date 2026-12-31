@@ -1,0 +1,96 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "1. Install dependencies (uv sync)",
+      "type": "shell",
+      "command": "uv sync",
+      "problemMatcher": []
+    },
+    {
+      "label": "2. Build or update the index (rag ingest)",
+      "type": "shell",
+      "command": "uv run rag ingest",
+      "problemMatcher": []
+    },
+    {
+      "label": "3. Calibrate the I-don't-know threshold",
+      "type": "shell",
+      "command": "uv run rag calibrate",
+      "problemMatcher": []
+    },
+    {
+      "label": "4. Evaluate: retrieval only (no LLM calls)",
+      "type": "shell",
+      "command": "uv run rag eval --retrieval-only",
+      "problemMatcher": []
+    },
+    {
+      "label": "5. Evaluate: full with Ragas, fail on thresholds",
+      "type": "shell",
+      "command": "uv run rag eval --gate",
+      "problemMatcher": []
+    },
+    {
+      "label": "Run API server",
+      "type": "shell",
+      "command": "uv run rag serve",
+      "problemMatcher": []
+    },
+    {
+      "label": "Run tests",
+      "type": "shell",
+      "command": "uv run pytest -q",
+      "problemMatcher": [],
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "Lint",
+      "type": "shell",
+      "command": "uv run ruff check .",
+      "problemMatcher": []
+    },
+    {
+      "label": "Run demo support REST backend",
+      "type": "shell",
+      "command": "uv run rag mock-support",
+      "problemMatcher": []
+    },
+    {
+      "label": "Run frontend (Next.js)",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": {
+        "cwd": "${workspaceFolder}/frontend"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Frontend: tests and type check",
+      "type": "shell",
+      "command": "npm run typecheck && npm test",
+      "options": {
+        "cwd": "${workspaceFolder}/frontend"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Evaluate the triage step (calls the model)",
+      "type": "shell",
+      "command": "uv run rag eval-router",
+      "problemMatcher": []
+    },
+    {
+      "label": "Refresh the API contract (OpenAPI + TypeScript types)",
+      "type": "shell",
+      "command": "uv run rag export-openapi; npm run gen:api",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    }
+  ]
+}

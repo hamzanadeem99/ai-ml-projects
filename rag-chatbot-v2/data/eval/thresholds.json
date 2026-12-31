@@ -1,0 +1,16 @@
+{
+  "min": {
+    "candidate_doc_recall": 0.95,
+    "context_doc_hit": 0.9,
+    "refusal_accuracy": 0.8,
+    "citation_hit_rate": 0.9,
+    "faithfulness": 0.85,
+    "answer_relevancy": 0.75,
+    "context_precision": 0.7,
+    "context_recall": 0.8
+  },
+  "max": {
+    "false_refusal_rate": 0.1,
+    "acl_leak_rate": 0.0
+  }
+}

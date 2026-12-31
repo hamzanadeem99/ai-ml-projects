@@ -1,0 +1,18 @@
+# Caddy obtains and renews HTTPS certificates automatically for the domain below.
+# Only the web tier is public. The backend (and its /metrics and /docs) stays on the internal network.
+{$DOMAIN:localhost} {
+	header -Server
+
+	# The event stream must not be compressed or buffered, or answers would arrive all at once at the end.
+	@stream path /api/chat/stream
+	handle @stream {
+		reverse_proxy web:3000 {
+			flush_interval -1
+		}
+	}
+
+	handle {
+		encode zstd gzip
+		reverse_proxy web:3000
+	}
+}

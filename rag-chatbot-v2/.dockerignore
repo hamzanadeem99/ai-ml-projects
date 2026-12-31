@@ -1,0 +1,16 @@
+.venv
+.env
+.git
+.github
+.vscode
+.rag_index
+eval_reports
+feedback
+deploy
+tests
+frontend
+__pycache__
+.pytest_cache
+.ruff_cache
+node_modules
+*.zip

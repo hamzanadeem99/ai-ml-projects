@@ -1,0 +1,86 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "RAG: chat (interactive, with retrieval debug)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "enterprise_rag.cli",
+      "args": ["chat", "--debug"],
+      "cwd": "${workspaceFolder}",
+      "envFile": "${workspaceFolder}/.does-not-exist",
+      "env": {
+        "OPENAI_MODEL": "gemini-3.5-flash-lite",
+        "OPENAI_BASE_URL": "https://generativelanguage.googleapis.com/v1beta/openai/"
+      },
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "RAG: ask one question",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "enterprise_rag.cli",
+      "args": ["ask", "${input:question}", "--debug"],
+      "cwd": "${workspaceFolder}",
+      "envFile": "${workspaceFolder}/.does-not-exist",
+      "env": {
+        "OPENAI_MODEL": "gemini-3.5-flash-lite",
+        "OPENAI_BASE_URL": "https://generativelanguage.googleapis.com/v1beta/openai/"
+      },
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "RAG: API server (Swagger UI at http://127.0.0.1:8000/docs)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "enterprise_rag.cli",
+      "args": ["serve"],
+      "cwd": "${workspaceFolder}",
+      "envFile": "${workspaceFolder}/.does-not-exist",
+      "env": {
+        "OPENAI_MODEL": "gemini-3.5-flash-lite",
+        "OPENAI_BASE_URL": "https://generativelanguage.googleapis.com/v1beta/openai/"
+      },
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "RAG: evaluate, retrieval only (no LLM calls)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "enterprise_rag.cli",
+      "args": ["eval", "--retrieval-only"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "RAG: evaluate, full with Ragas",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "enterprise_rag.cli",
+      "args": ["eval"],
+      "cwd": "${workspaceFolder}",
+      "envFile": "${workspaceFolder}/.does-not-exist",
+      "env": {
+        "OPENAI_MODEL": "gemini-3.5-flash-lite",
+        "OPENAI_BASE_URL": "https://generativelanguage.googleapis.com/v1beta/openai/"
+      },
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Pytest: current file",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": ["${file}", "-q"],
+      "console": "integratedTerminal"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "question",
+      "type": "promptString",
+      "description": "Question to ask the knowledge base",
+      "default": "How many days of annual leave does a full-time employee get each year?"
+    }
+  ]
+}
